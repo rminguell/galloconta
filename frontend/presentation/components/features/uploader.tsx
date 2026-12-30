@@ -17,7 +17,7 @@ export default function Uploader() {
   const [file, setFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [showSliders, setShowSliders] = useState(false);
-  const [param1, setParam1] = useState(0.83);
+  const [param1, setParam1] = useState(0.95);
   const [param2, setParam2] = useState(0.7);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [resultCount, setResultCount] = useState<number | null>(null);
