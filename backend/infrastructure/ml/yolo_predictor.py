@@ -42,4 +42,5 @@ class YOLOPredictor:
         scale = self._image_size / max(height, width)
         new_width = int(width * scale)
         new_height = int(height * scale)
-        return cv2.resize(image, (new_width, new_height), interpolation=cv2.INTER_AREA)
+        interpolation = cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR
+        return cv2.resize(image, (new_width, new_height), interpolation=interpolation)
