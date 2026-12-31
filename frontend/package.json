@@ -2,7 +2,7 @@
   "name": "galloconta-client",
   "repository": "https://github.com/rminguell/galloconta-client.git",
   "license": "MIT",
-  "version": "0.0.0",
+  "version": "1.1.0",
   "private": true,
   "engines": {
     "pnpm": "9.13.0"
