@@ -5,4 +5,5 @@ export interface PredictionResult {
   boxes: number[][];
   imageWidth: number;
   imageHeight: number;
+  imageStats: Record<string, number>;
 }

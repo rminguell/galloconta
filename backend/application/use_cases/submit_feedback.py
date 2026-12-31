@@ -12,6 +12,6 @@ class SubmitFeedbackUseCase:
         if event["like"] or not image:
             return True, "Feedback received."
 
-        if self._feedback_storage.upload(image, file_name, event["conf"], event["iou"]):
+        if self._feedback_storage.upload(image, file_name, event):
             return True, "Feedback received and file uploaded."
         return False, "Feedback received, but file could not be uploaded."

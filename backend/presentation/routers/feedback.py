@@ -1,4 +1,5 @@
 import json
+import uuid
 
 from fastapi import APIRouter, Depends, Form, UploadFile
 from fastapi.responses import JSONResponse
@@ -23,12 +24,14 @@ async def feedback(
     image_width: int = Form(ge=1),
     image_height: int = Form(ge=1),
     boxes: str = Form(max_length=300_000),
+    image_stats: str = Form(max_length=2_000),
     file: UploadFile | None = None,
     use_case: SubmitFeedbackUseCase = Depends(get_submit_feedback_use_case),
 ):
     try:
         parsed = [[float(v) for v in box] for box in json.loads(boxes)]
-    except (ValueError, TypeError):
+        stats = {str(name): float(value) for name, value in json.loads(image_stats).items()}
+    except (ValueError, TypeError, AttributeError):
         return _invalid()
     if len(parsed) > settings.MAX_DETECTION or any(len(box) != 4 for box in parsed):
         return _invalid()
@@ -42,6 +45,7 @@ async def feedback(
             return _invalid()
 
     event = {
+        "id": str(uuid.uuid4()),
         "like": like,
         "model": settings.MODEL_NAME,
         "conf": round(1 - param_1 / 100, 2),
@@ -51,6 +55,7 @@ async def feedback(
         "image_height": image_height,
         "recalculations": recalculations,
         "boxes": parsed,
+        "image": stats,
     }
     success, message = use_case.execute(event, image, file.filename if file else "")
 

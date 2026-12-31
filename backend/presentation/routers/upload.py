@@ -31,6 +31,7 @@ async def upload_file(
         "boxes": result.boxes,
         "image_width": result.image_width,
         "image_height": result.image_height,
+        "image_stats": result.image_stats,
     }
 
 
