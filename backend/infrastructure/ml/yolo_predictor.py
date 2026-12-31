@@ -3,6 +3,7 @@ from ultralytics import YOLO
 from backend.core.config import settings
 from backend.domain.entities.prediction import PredictionResult
 from backend.domain.ports.storage import ModelRepository
+from backend.infrastructure.ml.image_magnitudes import image_magnitudes
 
 
 class YOLOPredictor:
@@ -38,7 +39,13 @@ class YOLOPredictor:
                 boxes=[[round(v, 4) for v in box] for box in result.boxes.xywhn.tolist()],
                 image_width=image.shape[1],
                 image_height=image.shape[0],
+                image_stats=self._image_stats(image, result.boxes.xywhn.tolist()),
             )
+
+    def _image_stats(self, image, boxes) -> dict[str, float]:
+        height, width = image.shape[:2]
+        pixels = [(x * width, y * height, w * width, h * height) for x, y, w, h in boxes]
+        return {name: round(value, 4) for name, value in image_magnitudes(image, pixels).items()}
 
     def _resize_image(self, image):
         height, width = image.shape[:2]

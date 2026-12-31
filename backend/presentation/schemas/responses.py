@@ -8,6 +8,7 @@ class PredictionResponse(BaseModel):
     boxes: list[list[float]]
     image_width: int
     image_height: int
+    image_stats: dict[str, float]
 
 
 class FeedbackResponse(BaseModel):

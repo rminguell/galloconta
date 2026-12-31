@@ -10,3 +10,4 @@ class PredictionResult:
     boxes: list[list[float]] = field(default_factory=list)
     image_width: int = 0
     image_height: int = 0
+    image_stats: dict[str, float] = field(default_factory=dict)

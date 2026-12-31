@@ -4,11 +4,11 @@ import httpx
 
 
 class PlatformFeedbackStorage:
-    def upload(self, content: bytes, file_name: str, conf: float, iou: float) -> bool:
+    def upload(self, content: bytes, file_name: str, event: dict) -> bool:
         return self._post(
             "/api/upload",
             files={"photos": (file_name, content, "image/jpeg")},
-            data={"conf": str(conf), "iou": str(iou), "feedback": "negative"},
+            data={"conf": str(event["conf"]), "iou": str(event["iou"]), "feedback": "negative", "vote_id": event["id"]},
         )
 
     def record(self, event: dict) -> bool:

@@ -17,6 +17,7 @@ export async function sendFeedback({
   formData.append("image_width", String(prediction.imageWidth));
   formData.append("image_height", String(prediction.imageHeight));
   formData.append("boxes", JSON.stringify(prediction.boxes));
+  formData.append("image_stats", JSON.stringify(prediction.imageStats));
   // La foto solo sale del navegador otra vez si el voto es negativo.
   if (!like) formData.append("file", file);
 

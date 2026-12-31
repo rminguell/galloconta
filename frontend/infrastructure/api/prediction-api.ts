@@ -8,6 +8,7 @@ interface PredictResponse {
   boxes: number[][];
   image_width: number;
   image_height: number;
+  image_stats: Record<string, number>;
 }
 
 export async function uploadPredict(
@@ -29,6 +30,7 @@ export async function uploadPredict(
     boxes: data.boxes,
     imageWidth: data.image_width,
     imageHeight: data.image_height,
+    imageStats: data.image_stats,
   };
 }
 
