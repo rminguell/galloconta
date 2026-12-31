@@ -1,21 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { Feedback } from "@/domain/entities/feedback";
 import { sendFeedback as sendFeedbackApi } from "@/infrastructure/api/feedback-api";
 
 export function useFeedback() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const sendFeedback = async (
-    like: boolean,
-    filename: string,
-    sensitivity: number,
-    duplicates: number
-  ): Promise<void> => {
+  const sendFeedback = async (feedback: Feedback): Promise<void> => {
     if (isSubmitting) return;
     setIsSubmitting(true);
     try {
-      await sendFeedbackApi(like, filename, sensitivity, duplicates);
+      await sendFeedbackApi(feedback);
     } finally {
       setIsSubmitting(false);
     }

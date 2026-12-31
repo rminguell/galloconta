@@ -1,27 +1,27 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useFeedback } from "@/application/hooks/use-feedback";
+import { Feedback } from "@/domain/entities/feedback";
+
+const PRIVACY_URL = "https://lab.galloconta.app/politica-privacidad/";
 
 interface FeedbackFormProps {
   closeForm: () => void;
-  filename: string;
-  param_1: number;
-  param_2: number;
+  feedback: Omit<Feedback, "like">;
 }
 
-export default function FeedbackForm({
-  closeForm,
-  filename,
-  param_1,
-  param_2,
-}: FeedbackFormProps) {
+export default function FeedbackForm({ closeForm, feedback }: FeedbackFormProps) {
   const { sendFeedback, isSubmitting } = useFeedback();
   const t = useTranslations("feedback");
+  const locale = useLocale();
 
   const handleFeedback = async (like: boolean) => {
-    await sendFeedback(like, filename, param_1, param_2);
-    closeForm();
+    try {
+      await sendFeedback({ like, ...feedback });
+    } finally {
+      closeForm();
+    }
   };
 
   return (
@@ -46,7 +46,12 @@ export default function FeedbackForm({
             <span>{t("no")}</span>
           </button>
         </div>
-        <div className="text-sm text-gray-500">{t("info")}</div>
+        <div className="text-sm text-gray-500">
+          {t("info")}{" "}
+          <a href={PRIVACY_URL} hrefLang={locale === "es" ? "es" : undefined} target="_blank" rel="noopener noreferrer" className="underline">
+            {t("privacy")}
+          </a>
+        </div>
       </div>
     </div>
   );

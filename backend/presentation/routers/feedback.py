@@ -1,31 +1,59 @@
-from fastapi import APIRouter, Request, Depends
+import json
+
+from fastapi import APIRouter, Depends, Form, UploadFile
 from fastapi.responses import JSONResponse
+
+from backend.application.use_cases.submit_feedback import SubmitFeedbackUseCase
 from backend.core.config import settings
 from backend.presentation.dependencies import get_submit_feedback_use_case
-from backend.application.use_cases.submit_feedback import SubmitFeedbackUseCase
 
 router = APIRouter()
 
 
+def _invalid() -> JSONResponse:
+    return JSONResponse(content={"message": "Invalid data"}, status_code=400)
+
+
 @router.post("/feedback")
 async def feedback(
-    request: Request,
+    like: bool = Form(),
+    param_1: float = Form(ge=0, le=100),
+    param_2: float = Form(ge=0, le=100),
+    recalculations: int = Form(default=0, ge=0, le=1000),
+    image_width: int = Form(ge=1),
+    image_height: int = Form(ge=1),
+    boxes: str = Form(max_length=300_000),
+    file: UploadFile | None = None,
     use_case: SubmitFeedbackUseCase = Depends(get_submit_feedback_use_case),
 ):
-    data = await request.json()
-    if not data or "like" not in data or "fileName" not in data:
-        return JSONResponse(content={"message": "Invalid data"}, status_code=400)
+    try:
+        parsed = [[float(v) for v in box] for box in json.loads(boxes)]
+    except (ValueError, TypeError):
+        return _invalid()
+    if len(parsed) > settings.MAX_DETECTION or any(len(box) != 4 for box in parsed):
+        return _invalid()
 
-    like = data["like"]
-    file_name = data["fileName"]
-    param_1 = data.get("param_1", 100 * (1 - settings.DEFAULT_CONF))
-    param_2 = data.get("param_2", 100 * (1 - settings.DEFAULT_IOU))
-    conf = 1 - param_1 / 100
-    iou = 1 - param_2 / 100
+    image = None
+    if file and not like:
+        if not (file.content_type or "").startswith("image/"):
+            return _invalid()
+        image = await file.read()
+        if len(image) > settings.MAX_FEEDBACK_BYTES:
+            return _invalid()
 
-    success, message = use_case.execute(like, file_name, conf, iou)
+    event = {
+        "like": like,
+        "model": settings.MODEL_NAME,
+        "conf": round(1 - param_1 / 100, 2),
+        "iou": round(1 - param_2 / 100, 2),
+        "count": len(parsed),
+        "image_width": image_width,
+        "image_height": image_height,
+        "recalculations": recalculations,
+        "boxes": parsed,
+    }
+    success, message = use_case.execute(event, image, file.filename if file else "")
 
     if success:
         return {"message": message}
-    else:
-        return JSONResponse(content={"message": message}, status_code=500)
+    return JSONResponse(content={"message": message}, status_code=500)

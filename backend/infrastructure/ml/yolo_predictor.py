@@ -35,6 +35,9 @@ class YOLOPredictor:
                 input_image_path=image_path,
                 output_image_path=output_image_path,
                 object_count=object_count,
+                boxes=[[round(v, 4) for v in box] for box in result.boxes.xywhn.tolist()],
+                image_width=image.shape[1],
+                image_height=image.shape[0],
             )
 
     def _resize_image(self, image):

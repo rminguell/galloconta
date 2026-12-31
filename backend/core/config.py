@@ -19,6 +19,9 @@ class Settings:
     IMAGE_SIZE = int(_env("IMAGE_SIZE", "2048"))
     MAX_DETECTION = int(_env("MAX_DETECTION", "5000"))
 
+    FILE_TTL_SECONDS = int(_env("FILE_TTL_SECONDS", "600"))
+    MAX_FEEDBACK_BYTES = int(_env("MAX_FEEDBACK_MB", "20")) * 1024 * 1024
+
     INPUT_FOLDER = _env("INPUT_FOLDER", "./input")
     OUTPUT_FOLDER = _env("OUTPUT_FOLDER", "./output")
     MODEL_FOLDER = _env("MODEL_FOLDER", "./model")

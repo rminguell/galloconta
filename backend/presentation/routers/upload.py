@@ -28,6 +28,9 @@ async def upload_file(
         "input_image": result.input_image_path,
         "result_image": result.output_image_path,
         "object_count": result.object_count,
+        "boxes": result.boxes,
+        "image_width": result.image_width,
+        "image_height": result.image_height,
     }
 
 
