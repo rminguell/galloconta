@@ -28,7 +28,7 @@ def get_predict_image_use_case() -> PredictImageUseCase:
 
 
 def get_submit_feedback_use_case() -> SubmitFeedbackUseCase:
-    return SubmitFeedbackUseCase(get_feedback_storage(), get_file_storage())
+    return SubmitFeedbackUseCase(get_feedback_storage())
 
 
 def get_update_model_use_case() -> UpdateModelUseCase:

@@ -1,5 +1,5 @@
 import os
-import time
+import uuid
 from backend.core.config import settings
 from backend.domain.entities.prediction import PredictionResult
 from backend.domain.ports.predictor import Predictor
@@ -17,12 +17,12 @@ class PredictImageUseCase:
         self._file_storage.ensure_folder_exists(settings.INPUT_FOLDER)
         self._file_storage.ensure_folder_exists(settings.OUTPUT_FOLDER)
 
-        self._file_storage.clear_folder(settings.INPUT_FOLDER)
-        self._file_storage.clear_folder(settings.OUTPUT_FOLDER)
+        # La instancia atiende a varias personas: solo se borra lo que ya es viejo.
+        self._file_storage.remove_older_than(settings.INPUT_FOLDER, settings.FILE_TTL_SECONDS)
+        self._file_storage.remove_older_than(settings.OUTPUT_FOLDER, settings.FILE_TTL_SECONDS)
 
-        epoch_time = str(int(time.time()))
         file_extension = os.path.splitext(filename)[1]
-        unique_filename = f"{epoch_time}{file_extension}"
+        unique_filename = f"{uuid.uuid4().hex}{file_extension}"
         file_path = os.path.join(settings.INPUT_FOLDER, unique_filename)
 
         self._file_storage.save_file(file_path, file_content)

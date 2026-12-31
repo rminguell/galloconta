@@ -1,3 +1,4 @@
+import { Feedback } from "@/domain/entities/feedback";
 import { PredictionResult } from "@/domain/entities/prediction";
 
 export interface PredictionService {
@@ -9,10 +10,5 @@ export interface PredictionService {
 }
 
 export interface FeedbackService {
-  sendFeedback(
-    like: boolean,
-    filename: string,
-    sensitivity: number,
-    duplicates: number
-  ): Promise<void>;
+  sendFeedback(feedback: Feedback): Promise<void>;
 }

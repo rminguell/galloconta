@@ -5,6 +5,9 @@ interface PredictResponse {
   input_image: string;
   object_count: number;
   result_image: string;
+  boxes: number[][];
+  image_width: number;
+  image_height: number;
 }
 
 export async function uploadPredict(
@@ -23,6 +26,9 @@ export async function uploadPredict(
     inputImage: data.input_image,
     resultImage: data.result_image,
     objectCount: data.object_count,
+    boxes: data.boxes,
+    imageWidth: data.image_width,
+    imageHeight: data.image_height,
   };
 }
 

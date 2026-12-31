@@ -14,6 +14,7 @@ export default function Uploader() {
 
   const [preview, setPreview] = useState<string | null>(null);
   const [imageName, setImageName] = useState<string>("");
+  const [recalculations, setRecalculations] = useState(0);
   const [file, setFile] = useState<File | null>(null);
   const [dragActive, setDragActive] = useState(false);
   const [showSliders, setShowSliders] = useState(false);
@@ -46,6 +47,7 @@ export default function Uploader() {
     }
 
     setFile(selectedFile);
+    setRecalculations(0);
     setPreview(URL.createObjectURL(selectedFile));
   }
 
@@ -56,6 +58,7 @@ export default function Uploader() {
     try {
       const predictionResult = await predict(file, param1, param2);
       if (predictionResult) {
+        if (resultCount !== null) setRecalculations((times) => times + 1);
         setImageName(predictionResult.resultImage.split("/").pop() ?? "");
         setPreview(getImageUrl(predictionResult.resultImage));
         setResultCount(predictionResult.objectCount);
@@ -84,12 +87,10 @@ export default function Uploader() {
 
   return (
     <>
-      {feedbackOpen && file && (
+      {feedbackOpen && file && result && (
         <FeedbackForm
           closeForm={reset}
-          filename={imageName}
-          param_1={param1}
-          param_2={param2}
+          feedback={{ file, prediction: result, sensitivity: param1, duplicates: param2, recalculations }}
         />
       )}
 
